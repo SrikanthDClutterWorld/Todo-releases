@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Open in Todo</title>
+<!-- No scripts from anywhere else, no cookies, no analytics. The list's id and name are after "#",
+     so they never leave the phone: GitHub only sees a request for this page. -->
+<style>
+  :root { --primary:#0B57D0; --on-primary:#fff; --surface:#fdfbff; --on-surface:#1b1b1f; --muted:#5e5e66; --outline:#c4c6d0; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--surface);
+         color:var(--on-surface); font:16px/1.45 Roboto, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width:100%; max-width:420px; padding:32px 24px; text-align:center; }
+  .icon { width:72px; height:72px; margin:0 auto 20px; border-radius:24px; background:var(--primary); color:var(--on-primary);
+          display:flex; align-items:center; justify-content:center; font-size:36px; font-weight:600; }
+  h1 { font-size:22px; font-weight:500; margin:0 0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  p { margin:0 0 24px; color:var(--muted); }
+  a.btn { display:block; padding:14px 20px; margin:0 0 12px; border-radius:999px; text-decoration:none; font-weight:500; }
+  a.filled { background:var(--primary); color:var(--on-primary); }
+  a.outlined { border:1px solid var(--outline); color:var(--primary); }
+  small { display:block; color:var(--muted); margin-top:16px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="icon">✓</div>
+  <h1 id="title">Open in Todo</h1>
+  <p id="sub">Someone shared something with you in Todo.</p>
+  <a class="btn filled" id="open" href="#" hidden>Open in Todo</a>
+  <a class="btn outlined" id="get" href="https://github.com/SrikanthDClutterWorld/Todo-releases/releases/latest">Get the app</a>
+  <small id="note">Use the Google account it was shared with.</small>
+</main>
+<script>
+(function () {
+  var GET = "https://github.com/SrikanthDClutterWorld/Todo-releases/releases/latest";
+  var q = {};
+  location.hash.replace(/^#/, "").split("&").forEach(function (p) {
+    var i = p.indexOf("=");
+    if (i > 0) { try { q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, " ")); } catch (e) {} }
+  });
+  var kind = q.k === "project" ? "project" : (q.k === "list" ? "list" : null);
+  var id = /^[A-Za-z0-9_-]{1,128}$/.test(q.id || "") ? q.id : null;
+  var name = (q.n || "").slice(0, 80);
+  var from = (q.f || "").slice(0, 40);
+  if (!kind || !id) return;
+
+  document.getElementById("title").textContent = name ? "“" + name + "”" : "A shared " + kind;
+  document.getElementById("sub").textContent = (from || "Someone") + " shared this " + kind + " with you.";
+
+  var app = "join/" + kind + "/" + encodeURIComponent(id) + "?n=" + encodeURIComponent(name);
+  var android = /Android/i.test(navigator.userAgent);
+  var open = document.getElementById("open");
+  if (android) {
+    open.href = "intent://" + app + "#Intent;scheme=com.shree.todo;package=com.shree.todo;S.browser_fallback_url=" +
+      encodeURIComponent(GET) + ";end";
+  } else {
+    open.href = "com.shree.todo://" + app;
+    document.getElementById("note").textContent = "Open this link on your Android phone.";
+  }
+  open.hidden = false;
+})();
+</script>
+</body>
+</html>
