@@ -55,10 +55,10 @@
   var android = /Android/i.test(navigator.userAgent);
   var open = document.getElementById("open");
   if (android) {
-    open.href = "intent://" + app + "#Intent;scheme=com.shree.todo;package=com.shree.todo;S.browser_fallback_url=" +
+    open.href = "intent://" + app + "#Intent;scheme=com.foqus.app;package=com.foqus.app;S.browser_fallback_url=" +
       encodeURIComponent(GET) + ";end";
   } else {
-    open.href = "com.shree.todo://" + app;
+    open.href = "com.foqus.app://" + app;
     document.getElementById("note").textContent = "Open this link on your Android phone.";
   }
   open.hidden = false;
